@@ -46,7 +46,7 @@
         },
         "trivia": {
           ".read": "auth != null && $code.matches(/^[A-Z0-9]{6,12}$/)",
-          ".write": "auth != null && $code.matches(/^[A-Z0-9]{6,12}$/) && newData.child('host').val() === auth.uid && (!data.exists() || data.child('host').val() === auth.uid || data.child('phase').val() === 'final')",
+          ".write": "auth != null && $code.matches(/^[A-Z0-9]{6,12}$/) && newData.child('host').val() === auth.uid && (!data.exists() || data.child('host').val() === auth.uid || data.child('phase').val() === 'final' || (data.child('deadline').isNumber() && newData.child('gid').val() !== data.child('gid').val() && newData.child('phase').val() === 'question' && newData.child('index').val() === 0 && root.child('rooms').child($code).child('presence').child(auth.uid).exists() && (now >= data.child('deadline').val() + 120000 || (now >= data.child('deadline').val() + 15000 && (!root.child('rooms').child($code).child('presence').child(data.child('host').val()).exists() || root.child('rooms').child($code).child('presence').child(data.child('host').val()).child('updatedAt').val() <= now - 15000 || root.child('rooms').child($code).child('presence').child(data.child('host').val()).child('players').child('0').child('game').val() !== 'trivia')))))",
           ".validate": "newData.hasChildren(['host','gid','index','phase','question','options','started','deadline']) && newData.child('phase').val().matches(/^(question|reveal|final)$/)"
         },
         "answers": {

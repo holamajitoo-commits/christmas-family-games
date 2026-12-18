@@ -124,5 +124,16 @@ window.CFG_QUESTIONS = [
     ],
     "correct": 2,
     "seconds": 20
+  },
+  {
+    "question": "¿De qué personaje es esta frase? «El que guarda siempre tiene»",
+    "options": [
+      "Papi Santo",
+      "Bexxy",
+      "Franky",
+      "Mami Santa"
+    ],
+    "correct": 3,
+    "seconds": 20
   }
 ];

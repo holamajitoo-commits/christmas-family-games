@@ -307,6 +307,71 @@
               }
             }
           }
+        },
+        "arenaRound34": {
+          ".read": "auth != null && $code.matches(/^[A-Z0-9]{6,12}$/)",
+          ".write": "auth != null && $code.matches(/^[A-Z0-9]{6,12}$/) && root.child('rooms').child($code).child('presence').child(auth.uid).exists() && newData.exists() && ((newData.child('id').val() !== data.child('id').val() && newData.child('host').val() === auth.uid && (!data.exists() || data.child('done').val() === true || data.child('startAt').val() + 1200000 <= now || (data.child('startAt').val() + 15000 < now && (!root.child('rooms').child($code).child('arenaState34').child(data.child('id').val()).exists() || root.child('rooms').child($code).child('arenaState34').child(data.child('id').val()).child('at').val() < now - 15000)))) || (data.child('host').val() === auth.uid && newData.child('id').val() === data.child('id').val() && newData.child('host').val() === auth.uid && newData.child('startAt').val() === data.child('startAt').val() && newData.child('done').val() === true))",
+          ".validate": "newData.hasChildren(['id','host','startAt','roster','done']) && newData.child('id').isString() && newData.child('id').val().length <= 40 && newData.child('host').isString() && newData.child('startAt').isNumber() && newData.child('done').isBoolean() && (newData.child('id').val() === data.child('id').val() || (newData.child('startAt').val() >= now + 1000 && newData.child('startAt').val() <= now + 15000 && newData.child('done').val() === false))",
+          "roster": {
+            ".validate": "newData.hasChildren(['0','1'])",
+            "$i": {
+              ".validate": "$i.matches(/^([0-9]|[12][0-9]|3[01])$/) && newData.hasChildren(['uid','slot','name','char'])",
+              "uid": {
+                ".validate": "newData.isString() && newData.val().length <= 128"
+              },
+              "slot": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 7"
+              },
+              "name": {
+                ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 24"
+              },
+              "char": {
+                ".validate": "newData.isString() && newData.val().matches(/^Personaje (0[1-9]|1[0-9]|2[0-589]|3[0-4])$/)"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        },
+        "arenaInput34": {
+          "$rid": {
+            ".read": "auth != null && $code.matches(/^[A-Z0-9]{6,12}$/) && root.child('rooms').child($code).child('arenaRound34').child('id').val() === $rid && root.child('rooms').child($code).child('arenaRound34').child('host').val() === auth.uid",
+            "$uid": {
+              ".write": "auth != null && $code.matches(/^[A-Z0-9]{6,12}$/) && root.child('rooms').child($code).child('presence').child(auth.uid).exists() && auth.uid === $uid && root.child('rooms').child($code).child('arenaRound34').child('id').val() === $rid",
+              ".validate": "newData.hasChildren(['at','slots'])",
+              "at": {
+                ".validate": "newData.isNumber() && newData.val() <= now && newData.val() >= now - 10000"
+              },
+              "slots": {
+                "$slot": {
+                  ".validate": "$slot.matches(/^[0-7]$/) && newData.hasChildren(['x','y','attack'])",
+                  "x": {
+                    ".validate": "newData.isNumber() && newData.val() >= -1 && newData.val() <= 1"
+                  },
+                  "y": {
+                    ".validate": "newData.isNumber() && newData.val() >= -1 && newData.val() <= 1"
+                  },
+                  "attack": {
+                    ".validate": "newData.isBoolean()"
+                  },
+                  "$other": {
+                    ".validate": false
+                  }
+                }
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        },
+        "arenaState34": {
+          "$rid": {
+            ".read": "auth != null && $code.matches(/^[A-Z0-9]{6,12}$/) && root.child('rooms').child($code).child('arenaRound34').child('id').val() === $rid",
+            ".write": "auth != null && $code.matches(/^[A-Z0-9]{6,12}$/) && root.child('rooms').child($code).child('presence').child(auth.uid).exists() && root.child('rooms').child($code).child('arenaRound34').child('id').val() === $rid && root.child('rooms').child($code).child('arenaRound34').child('host').val() === auth.uid && newData.exists()",
+            ".validate": "newData.hasChildren(['at','seq','startAt','level','levelElapsed','elapsed','done','people']) && newData.child('at').isNumber() && newData.child('at').val() <= now && newData.child('at').val() >= now - 10000 && newData.child('seq').isNumber() && newData.child('level').isNumber() && newData.child('level').val() >= 1 && newData.child('level').val() <= 3 && newData.child('done').isBoolean() && newData.child('people').hasChildren(['0','1'])"
+          }
         }
       }
     }

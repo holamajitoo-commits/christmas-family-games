@@ -372,6 +372,40 @@
             ".write": "auth != null && $code.matches(/^[A-Z0-9]{6,12}$/) && root.child('rooms').child($code).child('presence').child(auth.uid).exists() && root.child('rooms').child($code).child('arenaRound34').child('id').val() === $rid && root.child('rooms').child($code).child('arenaRound34').child('host').val() === auth.uid && newData.exists()",
             ".validate": "newData.hasChildren(['at','seq','startAt','level','levelElapsed','elapsed','done','people']) && newData.child('at').isNumber() && newData.child('at').val() <= now && newData.child('at').val() >= now - 10000 && newData.child('seq').isNumber() && newData.child('level').isNumber() && newData.child('level').val() >= 1 && newData.child('level').val() <= 3 && newData.child('done').isBoolean() && newData.child('people').hasChildren(['0','1'])"
           }
+        },
+        "hall40": {
+          ".read": "auth != null && $code === 'RECIBIDOR' && root.child('rooms').child($code).child('presence').child(auth.uid).exists()",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && $code === 'RECIBIDOR' && (!newData.exists() || root.child('rooms').child($code).child('presence').child(auth.uid).exists())",
+            ".validate": "newData.hasChildren(['slots','updatedAt'])",
+            "updatedAt": {
+              ".validate": "newData.isNumber() && newData.val() <= now && newData.val() >= now - 10000"
+            },
+            "slots": {
+              ".validate": "newData.hasChildren(['0'])",
+              "$slot": {
+                ".validate": "$slot.matches(/^[0-7]$/) && newData.hasChildren(['x','y','msg','mid'])",
+                "x": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+                },
+                "y": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+                },
+                "msg": {
+                  ".validate": "newData.isString() && newData.val().length <= 100"
+                },
+                "mid": {
+                  ".validate": "newData.isString() && newData.val().length <= 30"
+                },
+                "$other": {
+                  ".validate": "false"
+                }
+              }
+            },
+            "$other": {
+              ".validate": "false"
+            }
+          }
         }
       }
     }

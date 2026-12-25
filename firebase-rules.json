@@ -140,7 +140,7 @@
         "live31": {
           "runner": {
             "$rid": {
-              ".read": "auth != null && $code.matches(/^[A-Z0-9]{6,12}$/) && root.child('rooms').child($code).child('presence').child(auth.uid).exists() && root.child('rooms').child($code).child('race9').child('id').val() === $rid && now <= root.child('rooms').child($code).child('race9').child('startAt').val() + 245000",
+              ".read": "auth != null && $code.matches(/^[A-Z0-9]{6,12}$/) && root.child('rooms').child($code).child('race9').child('id').val() === $rid && now <= root.child('rooms').child($code).child('race9').child('startAt').val() + 245000",
               "$uid": {
                 ".write": "auth != null && $code.matches(/^[A-Z0-9]{6,12}$/) && root.child('rooms').child($code).child('presence').child(auth.uid).exists() && auth.uid === $uid && root.child('rooms').child($code).child('race9').child('id').val() === $rid && now <= root.child('rooms').child($code).child('race9').child('startAt').val() + 245000",
                 ".validate": "newData.hasChildren(['at','players'])",
@@ -226,7 +226,7 @@
           },
           "catch": {
             "$rid": {
-              ".read": "auth != null && $code.matches(/^[A-Z0-9]{6,12}$/) && root.child('rooms').child($code).child('presence').child(auth.uid).exists() && root.child('rooms').child($code).child('catchRound31').child('id').val() === $rid && now <= root.child('rooms').child($code).child('catchRound31').child('startAt').val() + 155000",
+              ".read": "auth != null && $code.matches(/^[A-Z0-9]{6,12}$/) && root.child('rooms').child($code).child('catchRound31').child('id').val() === $rid && now <= root.child('rooms').child($code).child('catchRound31').child('startAt').val() + 155000",
               "$uid": {
                 ".write": "auth != null && $code.matches(/^[A-Z0-9]{6,12}$/) && root.child('rooms').child($code).child('presence').child(auth.uid).exists() && auth.uid === $uid && root.child('rooms').child($code).child('catchRound31').child('id').val() === $rid && now <= root.child('rooms').child($code).child('catchRound31').child('startAt').val() + 155000",
                 ".validate": "newData.hasChildren(['at','players'])",
@@ -271,7 +271,7 @@
           }
         },
         "catchRound31": {
-          ".read": "auth != null && $code.matches(/^[A-Z0-9]{6,12}$/) && root.child('rooms').child($code).child('presence').child(auth.uid).exists()",
+          ".read": "auth != null && $code.matches(/^[A-Z0-9]{6,12}$/)",
           ".write": "auth != null && $code.matches(/^[A-Z0-9]{6,12}$/) && root.child('rooms').child($code).child('presence').child(auth.uid).exists() && newData.child('host').val() === auth.uid && (!data.exists() || data.child('startAt').val() + 155000 <= now)",
           ".validate": "newData.hasChildren(['id','host','startAt','seed','count'])",
           "id": {
@@ -295,7 +295,7 @@
         },
         "catchClaims31": {
           "$rid": {
-            ".read": "auth != null && $code.matches(/^[A-Z0-9]{6,12}$/) && root.child('rooms').child($code).child('presence').child(auth.uid).exists() && root.child('rooms').child($code).child('catchRound31').child('id').val() === $rid && now <= root.child('rooms').child($code).child('catchRound31').child('startAt').val() + 155000",
+            ".read": "auth != null && $code.matches(/^[A-Z0-9]{6,12}$/) && root.child('rooms').child($code).child('catchRound31').child('id').val() === $rid && now <= root.child('rooms').child($code).child('catchRound31').child('startAt').val() + 155000",
             "$seq": {
               ".write": "auth != null && $code.matches(/^[A-Z0-9]{6,12}$/) && root.child('rooms').child($code).child('presence').child(auth.uid).exists() && root.child('rooms').child($code).child('catchRound31').child('id').val() === $rid && now <= root.child('rooms').child($code).child('catchRound31').child('startAt').val() + 155000 && $seq.matches(/^[0-9]{1,4}$/) && !data.exists() && newData.exists() && newData.child('uid').val() === auth.uid && newData.child('slot').isString() && root.child('rooms').child($code).child('live31').child('catch').child($rid).child(auth.uid).child('players').child(newData.child('slot').val()).child('state').val() === 'running' && now >= root.child('rooms').child($code).child('catchRound31').child('startAt').val() + 2000 && now <= root.child('rooms').child($code).child('catchRound31').child('startAt').val() + 151000",
               ".validate": "newData.hasChildren(['uid','slot','at'])",
@@ -414,7 +414,7 @@
           }
         },
         "pernil41": {
-          ".read": "auth != null && $code.matches(/^[A-Z0-9]{6,12}$/) && root.child('rooms').child($code).child('presence').child(auth.uid).exists()",
+          ".read": "auth != null && $code.matches(/^[A-Z0-9]{6,12}$/)",
           "round": {
             ".write": "auth != null && $code.matches(/^[A-Z0-9]{6,12}$/) && root.child('rooms').child($code).child('presence').child(auth.uid).exists() && newData.exists() && ((!data.exists() || data.child('done').val() === true || data.child('deadline').val() <= now) && newData.child('host').val() === auth.uid && newData.child('done').val() === false && newData.child('startAt').val() >= now + 1000 && newData.child('startAt').val() <= now + 15000) && newData.child('roster').child(auth.uid).exists()",
             ".validate": "newData.hasChildren(['id','host','startAt','deadline','roster','done']) && newData.child('deadline').val() >= newData.child('startAt').val() + 210000 && newData.child('deadline').val() <= newData.child('startAt').val() + 1680000",

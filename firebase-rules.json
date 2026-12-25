@@ -487,6 +487,11 @@
               },
               "$other": {
                 ".validate": false
+              },
+              "balanced43": {
+                "$game": {
+                  ".validate": "$game.matches(/^(runner|trivia|pernil|catch|mystery|arena)$/) && newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000"
+                }
               }
             }
           }

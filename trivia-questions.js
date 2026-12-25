@@ -135,5 +135,16 @@ window.CFG_QUESTIONS = [
     ],
     "correct": 3,
     "seconds": 20
+  },
+  {
+    "question": "¿Quién era el nieto que le decía a Mami Santa que era la dueña del burdel?",
+    "options": [
+      "Pedrito",
+      "Roberto",
+      "Belfran",
+      "Alberto"
+    ],
+    "correct": 0,
+    "seconds": 20
   }
 ];

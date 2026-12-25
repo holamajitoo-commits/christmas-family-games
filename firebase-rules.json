@@ -625,6 +625,14 @@
             },
             "$other": {
               ".validate": false
+            },
+            "roundPoints66": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 168"
+            },
+            "totals66": {
+              "$char": {
+                ".validate": "$char.matches(/^Personaje (0[1-9]|1[0-9]|2[0-589]|3[0-4])$/) && newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000"
+              }
             }
           },
           "hands": {

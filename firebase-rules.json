@@ -743,6 +743,41 @@
           "$other": {
             ".validate": false
           }
+        },
+        "boardTalk54": {
+          "$game": {
+            ".read": "auth != null && $code.matches(/^[A-Z0-9]{6,12}$/) && ($game === 'domino' || $game === 'ludo')",
+            "$uid": {
+              "$kind": {
+                ".write": "auth != null && auth.uid === $uid && $code.matches(/^[A-Z0-9]{6,12}$/) && ($game === 'domino' || $game === 'ludo') && ($kind === 'text' || $kind === 'react' || $kind === 'buzz' || $kind === 'voice') && (!newData.exists() || (root.child('rooms').child($code).child('presence').child(auth.uid).child('players').child(newData.child('slot').val()).child('char').val() === newData.child('char').val() && (($game === 'domino' && root.child('rooms').child($code).child('domino46').child('round').child('id').val() === newData.child('round').val() && root.child('rooms').child($code).child('domino46').child('round').child('phase').val() === 'playing' && root.child('rooms').child($code).child('domino46').child('round').child('roster').child(auth.uid).child('char').val() === newData.child('char').val() && newData.child('slot').val() === '0') || ($game === 'ludo' && root.child('rooms').child($code).child('ludo51').child('id').val() === newData.child('round').val() && (root.child('rooms').child($code).child('ludo51').child('phase').val() === 'roll' || root.child('rooms').child($code).child('ludo51').child('phase').val() === 'move') && ((root.child('rooms').child($code).child('ludo51').child('roster/0/uid').val() === auth.uid && root.child('rooms').child($code).child('ludo51').child('roster/0/char').val() === newData.child('char').val()) || (root.child('rooms').child($code).child('ludo51').child('roster/1/uid').val() === auth.uid && root.child('rooms').child($code).child('ludo51').child('roster/1/char').val() === newData.child('char').val()) || (root.child('rooms').child($code).child('ludo51').child('roster/2/uid').val() === auth.uid && root.child('rooms').child($code).child('ludo51').child('roster/2/char').val() === newData.child('char').val()) || (root.child('rooms').child($code).child('ludo51').child('roster/3/uid').val() === auth.uid && root.child('rooms').child($code).child('ludo51').child('roster/3/char').val() === newData.child('char').val())))) && (!data.exists() || data.child('round').val() !== newData.child('round').val() || (($kind === 'buzz' && data.child('at').val() <= now - 15000) || ($kind === 'voice' && data.child('at').val() <= now - 5000) || (($kind === 'text' || $kind === 'react') && data.child('at').val() <= now - 1500)))))",
+                ".validate": "newData.hasChildren(['id','round','char','slot','body','mime','at'])",
+                "id": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9-]{36}$/)"
+                },
+                "round": {
+                  ".validate": "newData.isString() && newData.val().length <= 40"
+                },
+                "char": {
+                  ".validate": "newData.isString() && newData.val().matches(/^Personaje (0[1-9]|1[0-9]|2[0-589]|3[0-4])$/)"
+                },
+                "slot": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[0-7]$/)"
+                },
+                "body": {
+                  ".validate": "newData.isString() && newData.val().length > 0 && (($kind === 'text' && newData.val().length <= 100) || ($kind === 'buzz' && newData.val() === '-') || ($kind === 'react' && (newData.val() === '😂' || newData.val() === '😡' || newData.val() === '👏' || newData.val() === '😏' || newData.val() === '😱' || newData.val() === '💩')) || ($kind === 'voice' && newData.val().length <= 280000))"
+                },
+                "mime": {
+                  ".validate": "newData.isString() && (($kind !== 'voice' && newData.val() === '-') || ($kind === 'voice' && newData.val().matches(/^audio\\/(webm|mp4|ogg|aac|mpeg|x-m4a)$/)))"
+                },
+                "at": {
+                  ".validate": "newData.isNumber() && newData.val() <= now && newData.val() >= now - 10000"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              }
+            }
+          }
         }
       }
     }

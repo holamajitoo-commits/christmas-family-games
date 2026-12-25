@@ -680,7 +680,7 @@
         },
         "ludo51": {
           ".read": "auth != null && $code.matches(/^[A-Z0-9]{6,12}$/)",
-          ".write": "auth != null && $code.matches(/^[A-Z0-9]{6,12}$/) && root.child('rooms').child($code).child('presence').child(auth.uid).exists() && newData.exists() && (((!data.exists() || data.child('phase').val() === 'done' || data.child('at').val() < now - 300000) && newData.child('id').val() !== data.child('id').val() && newData.child('host').val() === auth.uid && newData.child('seq').val() === 0 && newData.child('phase').val() === 'roll') || (data.child('id').val() === newData.child('id').val() && data.child('phase').val() !== 'done' && newData.child('host').val() === data.child('host').val() && newData.child('seq').val() === data.child('seq').val() + 1 && (data.child('roster').child(data.child('turn').val()).child('uid').val() === auth.uid || (data.child('at').val() < now - 90000 && (data.child('roster').child('0').child('uid').val() === auth.uid || data.child('roster').child('1').child('uid').val() === auth.uid || data.child('roster').child('2').child('uid').val() === auth.uid || data.child('roster').child('3').child('uid').val() === auth.uid) && newData.child('phase').val() === 'roll' && newData.child('die').val() === 0)) && newData.child('roster/0/uid').val() === data.child('roster/0/uid').val() && newData.child('roster/0/slot').val() === data.child('roster/0/slot').val() && newData.child('roster/0/char').val() === data.child('roster/0/char').val() && newData.child('roster/0/color').val() === data.child('roster/0/color').val() && newData.child('roster/0/name').val() === data.child('roster/0/name').val() && newData.child('roster/1/uid').val() === data.child('roster/1/uid').val() && newData.child('roster/1/slot').val() === data.child('roster/1/slot').val() && newData.child('roster/1/char').val() === data.child('roster/1/char').val() && newData.child('roster/1/color').val() === data.child('roster/1/color').val() && newData.child('roster/1/name').val() === data.child('roster/1/name').val() && newData.child('roster/2/uid').val() === data.child('roster/2/uid').val() && newData.child('roster/2/slot').val() === data.child('roster/2/slot').val() && newData.child('roster/2/char').val() === data.child('roster/2/char').val() && newData.child('roster/2/color').val() === data.child('roster/2/color').val() && newData.child('roster/2/name').val() === data.child('roster/2/name').val() && newData.child('roster/3/uid').val() === data.child('roster/3/uid').val() && newData.child('roster/3/slot').val() === data.child('roster/3/slot').val() && newData.child('roster/3/char').val() === data.child('roster/3/char').val() && newData.child('roster/3/color').val() === data.child('roster/3/color').val() && newData.child('roster/3/name').val() === data.child('roster/3/name').val()))",
+          ".write": "auth != null && $code.matches(/^[A-Z0-9]{6,12}$/) && root.child('rooms').child($code).child('presence').child(auth.uid).exists() && newData.exists() && (((!data.exists() || data.child('phase').val() === 'done' || data.child('at').val() < now - 300000) && newData.child('id').val() !== data.child('id').val() && newData.child('host').val() === auth.uid && newData.child('seq').val() === 0 && newData.child('phase').val() === 'roll') || (data.child('id').val() === newData.child('id').val() && data.child('phase').val() !== 'done' && newData.child('host').val() === data.child('host').val() && newData.child('seq').val() === data.child('seq').val() + 1 && (data.child('roster').child(data.child('turn').val()).child('uid').val() === auth.uid || (data.child('at').val() < now - 90000 && (data.child('roster').child('0').child('uid').val() === auth.uid || data.child('roster').child('1').child('uid').val() === auth.uid || data.child('roster').child('2').child('uid').val() === auth.uid || data.child('roster').child('3').child('uid').val() === auth.uid || data.child('roster').child('4').child('uid').val() === auth.uid || data.child('roster').child('5').child('uid').val() === auth.uid) && newData.child('phase').val() === 'roll' && newData.child('die').val() === 0)) && newData.child('roster/0/uid').val() === data.child('roster/0/uid').val() && newData.child('roster/0/slot').val() === data.child('roster/0/slot').val() && newData.child('roster/0/char').val() === data.child('roster/0/char').val() && newData.child('roster/0/color').val() === data.child('roster/0/color').val() && newData.child('roster/0/name').val() === data.child('roster/0/name').val() && newData.child('roster/1/uid').val() === data.child('roster/1/uid').val() && newData.child('roster/1/slot').val() === data.child('roster/1/slot').val() && newData.child('roster/1/char').val() === data.child('roster/1/char').val() && newData.child('roster/1/color').val() === data.child('roster/1/color').val() && newData.child('roster/1/name').val() === data.child('roster/1/name').val() && newData.child('roster/2/uid').val() === data.child('roster/2/uid').val() && newData.child('roster/2/slot').val() === data.child('roster/2/slot').val() && newData.child('roster/2/char').val() === data.child('roster/2/char').val() && newData.child('roster/2/color').val() === data.child('roster/2/color').val() && newData.child('roster/2/name').val() === data.child('roster/2/name').val() && newData.child('roster/3/uid').val() === data.child('roster/3/uid').val() && newData.child('roster/3/slot').val() === data.child('roster/3/slot').val() && newData.child('roster/3/char').val() === data.child('roster/3/char').val() && newData.child('roster/3/color').val() === data.child('roster/3/color').val() && newData.child('roster/3/name').val() === data.child('roster/3/name').val() && newData.child('roster/4/uid').val() === data.child('roster/4/uid').val() && newData.child('roster/4/slot').val() === data.child('roster/4/slot').val() && newData.child('roster/4/char').val() === data.child('roster/4/char').val() && newData.child('roster/4/color').val() === data.child('roster/4/color').val() && newData.child('roster/4/name').val() === data.child('roster/4/name').val() && newData.child('roster/5/uid').val() === data.child('roster/5/uid').val() && newData.child('roster/5/slot').val() === data.child('roster/5/slot').val() && newData.child('roster/5/char').val() === data.child('roster/5/char').val() && newData.child('roster/5/color').val() === data.child('roster/5/color').val() && newData.child('roster/5/name').val() === data.child('roster/5/name').val()))",
           ".validate": "newData.hasChildren(['id','host','roster','pieces','turn','phase','die','seq','at','winner','event']) && newData.child('roster').hasChildren(['0','1']) && newData.child('pieces').hasChildren(['0','1']) && newData.child('roster').child(newData.child('turn').val()).exists() && (newData.child('phase').val() !== 'done' || newData.child('roster').child(newData.child('winner').val()).exists())",
           "id": {
             ".validate": "newData.isString() && newData.val().length <= 40"
@@ -698,10 +698,10 @@
             ".validate": "newData.val() === 'roll' || newData.val() === 'move' || newData.val() === 'done'"
           },
           "turn": {
-            ".validate": "newData.isString() && newData.val().matches(/^[0-3]$/)"
+            ".validate": "newData.isString() && newData.val().matches(/^[0-5]$/)"
           },
           "winner": {
-            ".validate": "newData.isString() && newData.val().matches(/^(-|[0-3])$/)"
+            ".validate": "newData.isString() && newData.val().matches(/^(-|[0-5])$/)"
           },
           "die": {
             ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 6"
@@ -711,12 +711,12 @@
           },
           "roster": {
             "$seat": {
-              ".validate": "$seat.matches(/^[0-3]$/) && newData.hasChildren(['uid','slot','char','name','color'])",
+              ".validate": "$seat.matches(/^[0-5]$/) && newData.hasChildren(['uid','slot','char','name','color'])",
               "uid": {
                 ".validate": "newData.isString() && newData.val().length <= 128"
               },
               "slot": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5"
               },
               "name": {
                 ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 24"
@@ -725,7 +725,7 @@
                 ".validate": "newData.isString() && newData.val().matches(/^Personaje (0[1-9]|1[0-9]|2[0-589]|3[0-4])$/)"
               },
               "color": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5"
               },
               "$other": {
                 ".validate": false
@@ -734,9 +734,9 @@
           },
           "pieces": {
             "$seat": {
-              ".validate": "$seat.matches(/^[0-3]$/) && newData.hasChildren(['0','1','2','3'])",
+              ".validate": "$seat.matches(/^[0-5]$/) && newData.hasChildren(['0','1','2','3'])",
               "$piece": {
-                ".validate": "$piece.matches(/^[0-3]$/) && newData.isNumber() && newData.val() >= -1 && newData.val() <= 56"
+                ".validate": "$piece.matches(/^[0-3]$/) && newData.isNumber() && newData.val() >= -1 && newData.val() <= 108"
               }
             }
           },

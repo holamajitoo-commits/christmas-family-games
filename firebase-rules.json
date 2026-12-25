@@ -191,7 +191,7 @@
                           ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 100"
                         },
                         "kind": {
-                          ".validate": "newData.isString() && newData.val().matches(/^(gift|tree|snow|slipper|tomato|tool|crab|pan|bomb)$/)"
+                          ".validate": "newData.isString() && newData.val().matches(/^(gift|tree|snow|slipper|tomato|tool|crab|pan|bomb|candy)$/)"
                         },
                         "thrown": {
                           ".validate": "newData.isBoolean()"
@@ -212,6 +212,9 @@
                     },
                     "weapon46": {
                       ".validate": "newData.val() === '' || newData.val() === 'pan' || newData.val() === 'bomb'"
+                    },
+                    "power52": {
+                      ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5000"
                     }
                   }
                 },

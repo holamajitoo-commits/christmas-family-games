@@ -532,7 +532,7 @@
             ".read": "auth != null && $code.matches(/^[A-Z0-9]{6,12}$/) && root.child('rooms').child($code).child('presence').child(auth.uid).exists() && root.child('rooms').child($code).child('race9').child('id').val() === $rid && now <= root.child('rooms').child($code).child('race9').child('startAt').val() + 245000",
             "$uid": {
               "$event": {
-                ".write": "auth != null && $code.matches(/^[A-Z0-9]{6,12}$/) && root.child('rooms').child($code).child('presence').child(auth.uid).exists() && root.child('rooms').child($code).child('race9').child('id').val() === $rid && now <= root.child('rooms').child($code).child('race9').child('startAt').val() + 245000 && auth.uid === $uid && !data.exists() && newData.exists() && root.child('rooms').child($code).child('live31').child('runner').child($rid).child(auth.uid).child('players').child(newData.child('fromSlot').val()).child('dist').val() >= 50000 && root.child('rooms').child($code).child('live31').child('runner').child($rid).child(newData.child('toUid').val()).child('players').child(newData.child('toSlot').val()).exists()",
+                ".write": "auth != null && $code.matches(/^[A-Z0-9]{6,12}$/) && root.child('rooms').child($code).child('presence').child(auth.uid).exists() && root.child('rooms').child($code).child('race9').child('id').val() === $rid && now <= root.child('rooms').child($code).child('race9').child('startAt').val() + 245000 && auth.uid === $uid && !data.exists() && newData.exists() && root.child('rooms').child($code).child('live31').child('runner').child($rid).child(auth.uid).child('players').child(newData.child('fromSlot').val()).child('dist').val() >= 25000 && root.child('rooms').child($code).child('live31').child('runner').child($rid).child(newData.child('toUid').val()).child('players').child(newData.child('toSlot').val()).exists()",
                 ".validate": "newData.hasChildren(['fromSlot','toUid','toSlot','kind','dist','at'])",
                 "fromSlot": {
                   ".validate": "newData.isString() && newData.val().matches(/^[0-7]$/)"
@@ -547,7 +547,7 @@
                   ".validate": "newData.val() === 'pan' || newData.val() === 'bomb'"
                 },
                 "dist": {
-                  ".validate": "newData.isNumber() && newData.val() >= 50000 && newData.val() <= 100000"
+                  ".validate": "newData.isNumber() && newData.val() >= 25000 && newData.val() <= 100000"
                 },
                 "at": {
                   ".validate": "newData.isNumber() && newData.val() <= now && newData.val() >= now - 10000"

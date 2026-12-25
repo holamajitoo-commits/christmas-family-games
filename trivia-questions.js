@@ -36,7 +36,7 @@ window.CFG_QUESTIONS = [
     "question": "Organízalos de mayor a menor en 15 segundos",
     "kind": "order",
     "options": [
-      "Bexxy",
+      "Bexy",
       "Horaida",
       "Cuchi",
       "Roger",
@@ -44,11 +44,11 @@ window.CFG_QUESTIONS = [
       "Franky"
     ],
     "order": [
-      "Bexxy",
+      "Bexy",
       "Horaida",
       "Cuchi",
-      "Roger",
       "Franky",
+      "Roger",
       "Belfry"
     ],
     "correct": 0,

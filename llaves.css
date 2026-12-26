@@ -1,0 +1,31 @@
+#keys69{max-width:1400px;width:100%;margin:auto;min-width:0;padding:8px;color:#fff4c9}
+#keys69 [hidden]{display:none!important}
+#keys69 .keyHeader69{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-bottom:8px}
+#keys69 h1{font-size:clamp(20px,4vw,42px);margin:0;text-align:center;flex:1}
+#keyStatus69,#keyLobby69,#keyNotice69{background:#123a55;border-radius:12px;padding:8px;color:white;text-align:center;font-weight:700}
+#keyNotice69:empty{visibility:hidden}
+#keyNotice69{min-height:36px;margin:5px 0}
+#keyRooms69,#keyHud69{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin:5px 0}
+#keyRooms69 button{flex:1;padding:8px 4px;min-width:68px;font-size:clamp(12px,2.1vw,18px)}
+.keyChip69{padding:4px 8px;background:#10354d;border:1px solid #fff0bb;border-radius:8px;color:#fff;font-size:clamp(11px,1.8vw,16px)}
+.keyChip69.own{border-color:#ff4b96}
+#keyBoard69{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;width:100%;margin:auto}
+#keyBoard69:not(.keyAll69){max-width:1100px}
+#keyBoard69.keyAll69{grid-template-columns:repeat(2,minmax(0,1fr))}
+.keyMap69{min-width:0;position:relative}
+.keyRoom69{display:block;text-align:center;background:#163b58;color:#fff;padding:3px;border-radius:6px 6px 0 0}
+.keyStage69{position:relative;width:100%;aspect-ratio:16/9;background-size:100% 100%;background-position:center;background-repeat:no-repeat;overflow:hidden;border:2px solid #fff0bb;border-radius:12px;touch-action:manipulation;user-select:none;container-type:inline-size}
+.keyAvatar69,.keyNPC69{position:absolute;transform:translate(-50%,-100%);height:22%;width:10%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;pointer-events:none}
+.keyAvatar69 img,.keyNPC69 img{height:83%;max-width:100%;object-fit:contain;filter:drop-shadow(0 2px 2px #0008)}
+.keyAvatar69 span,.keyNPC69 span{font:bold clamp(8px,2cqw,17px)/1.1 Arial,sans-serif;color:white;background:#123a55;border:1px solid #fef0bf;border-radius:5px;padding:2px 4px;white-space:nowrap}
+.keyAvatar69.own span{background:#e81972}
+.keySanta69{height:28%;width:13%}.keySanta69 span{position:absolute;bottom:100%;background:#a63032;font-size:clamp(9px,2.5cqw,20px)}
+.keySanto69{background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important;pointer-events:auto;z-index:101}
+.keySpot69{position:absolute;transform:translate(-50%,-50%);z-index:105;background:#143b58dd!important;color:#fff0ba!important;border:2px solid #fff0ba!important;border-radius:50%!important;padding:0!important;width:clamp(30px,5.3cqw,49px);height:clamp(30px,5.3cqw,49px);min-height:0!important;display:grid;place-items:center;font:bold clamp(19px,4cqw,32px)/1 Arial;box-shadow:0 2px 5px #0008!important}
+.keySpot69.checked{opacity:.35}.keyPrize69{display:block;max-height:160px;width:auto;margin:8px auto;border-radius:12px}
+#keyCountdown69{position:fixed;z-index:999;top:50%;left:50%;transform:translate(-50%,-50%);background:#143b58;color:#fff0ba;border:3px solid #fff0ba;border-radius:18px;padding:18px 40px;font-size:clamp(40px,10vw,90px);font-weight:bold;pointer-events:none}
+#keyInstructions69{margin:4px;text-align:center;font-size:clamp(12px,2vw,17px)}
+#keyStart69{display:block;margin:10px auto}
+@media(min-width:800px){#keyBoard69.keyAll69{max-width:min(100%,calc((100dvh - 185px)*1.6))}}
+@media(max-width:600px){#keys69{padding:4px!important}#keys69 .keyHeader69{flex-wrap:wrap}#keyStatus69{font-size:12px}#keyBoard69.keyAll69{grid-template-columns:1fr}#keyHud69{max-height:100px;overflow:auto}}
+@media(orientation:landscape) and (max-height:600px){#keys69{padding:3px}#keys69 h1{font-size:20px}#keyInstructions69{font-size:12px}#keyNotice69{min-height:24px;padding:3px}#keyBoard69:not(.keyAll69){max-width:min(100%,calc((100dvh - 145px)*1.7778))}#keyHud69{max-height:55px;overflow:auto}}

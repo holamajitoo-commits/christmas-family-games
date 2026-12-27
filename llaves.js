@@ -100,3 +100,117 @@ function keyFrame69(n,t){if(keyGame69!==n)return;let r=n.round,now=roundNow31();
  }else $('keyCountdown69').hidden=true;n.raf=requestAnimationFrame(x=>keyFrame69(n,x))}
 function keyPad69(gs){let n=keyGame69,r=n?.round;if(!n||n.watch||!keyActive69(r)||roundNow31()<r.startAt)return false;let own=keyOwn69(n);for(let [id,p] of own){let g=gs[p.slot];if(!g||!p.lives)continue;let v=hallPadVector44(g),old=n.padDown[g.index]||[],a=!!g.buttons[0]?.pressed,b=!!g.buttons[1]?.pressed,x=!!g.buttons[2]?.pressed;n.padDown[g.index]=[a,b,x];if(x&&!old[2]){keyChoose69(id,'attack');continue}if(b&&!old[1]){keyChoose69(id,'room',(p.room+1)%4);continue}if(a&&!old[0]){let q=keyPos69(p,roundNow31()),spots=KEY_ROOMS69[p.room].spots.map((s,i)=>({i,d:Math.hypot((s[3]-q.x)*1.65,s[4]-q.y)})).filter(s=>!keyFound70(r,keyLevel70(r,roundNow31()))&&!keySeen70(p,keyLevel70(r,roundNow31()),p.room,s.i)).sort((a,b)=>a.d-b.d);let w=keyWeapon70(r,roundNow31(),p.room);if(p.room===0&&keySanto70(r,roundNow31())&&Math.hypot((q.x-.79)*1.65,q.y-.77)<.12)keyChoose69(id,'hint');else if(w&&!r.picked?.[w.id]&&Math.hypot((q.x-w.x)*1.65,q.y-w.y)<.15)keyChoose69(id,'pickup');else if(spots.length)keyChoose69(id,'search',spots[0].i);continue}if((v.x||v.y)&&roundNow31()-p.last>500&&!n.actors.has(id)){let q=keyPos69(p,roundNow31());n.pending.delete(id);keyAct69(id,'move',{x:q.x+v.x*.09,y:q.y+v.y*.07})}}return true}
 window.addEventListener('keydown',e=>{if(screen10()!=='keys69'||!keyGame69||keyGame69.watch||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','x','X'].includes(e.key))return;let [id,p]=keyOwn69(keyGame69)[0]||[];if(!p?.lives)return;e.preventDefault();if(e.key.toLowerCase()==='x'){keyChoose69(id,'attack');return}let q=keyPos69(p,roundNow31());keyGame69.pending.delete(id);keyAct69(id,'move',{x:q.x+(e.key==='ArrowRight'?.09:e.key==='ArrowLeft'?-.09:0),y:q.y+(e.key==='ArrowDown'?.06:e.key==='ArrowUp'?-.06:0)})});
+
+/* v0.76 — portadas y salas de espera unificadas.
+   Se reutilizan las salas, los listeners y los botones originales.
+   No se escribe presencia ficticia ni se modifica el modelo de Firebase. */
+(()=>{
+ const starts={keys69:'keyStart69',trivia:'triHost',pernil:'pernilStart41',catch:'catchGo31',mystery:'mysteryStartShared',arena:'arenaStart34',domino:'dominoStart46',ludo:'ludoStart51',uno65:'unoStart65'};
+ let view=null,timer=0;
+ const css=document.createElement('style');
+ css.textContent=`
+ .welcome76{width:min(100%,760px);min-width:0;margin:10px auto 16px;padding:12px;box-sizing:border-box;background:#173954;border:2px solid #fff0ba;border-radius:20px;display:grid;gap:12px;color:#fff0ba;flex-shrink:0;align-self:center;grid-column:1/-1}
+ .welcome76>img{display:block;width:100%;height:auto;max-height:42vh;object-fit:contain;border-radius:12px}
+ .welcome76Counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .welcome76Counts>span{display:flex;align-items:center;justify-content:center;min-height:44px;background:#102e43;border-radius:9px;padding:8px;line-height:1.2;font-family:Arial,sans-serif;font-weight:bold;font-size:clamp(13px,2.1vw,20px)}
+ .welcome76People{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:6px;max-height:150px;overflow:auto}
+ .welcome76Person{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;padding:5px;background:#214d6b;border-radius:8px;font:bold 13px Arial,sans-serif}
+ .welcome76Person img{width:24px;height:48px;object-fit:contain;flex-shrink:0}
+ .welcome76Person span{overflow-wrap:anywhere;min-width:0}
+ .welcome76Controls{margin:0;font:clamp(13px,1.8vw,18px)/1.3 Arial,sans-serif}
+ .welcome76Actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+ .welcome76Actions button{margin:0;min-height:44px}
+ .welcome76Native{display:none!important}
+ .welcome76Active#uno65 #unoPeople65{display:none!important}
+ .welcome76Active#ludo #ludoBoard51,.welcome76Active#ludo #ludoPeople51{display:none!important}
+ .welcome76Active#ludo #ludoLayout51{display:block!important}
+ main>section.game32.welcome76Active{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;display:flex!important;flex-direction:column!important;align-items:stretch}
+ main>section.game32.welcome76Active.hidden{display:none!important}
+ @media(max-width:600px){.welcome76{padding:9px;gap:8px}.welcome76>img{max-height:38vh}.welcome76People{max-height:116px}}
+ `;
+ document.head.append(css);
+ const visible=(id)=>{let el=$(id);return !!el&&!el.hidden&&!el.closest('[hidden],.hidden')};
+ function waiting(game){
+  if(!liveReady||!liveRoom||spectator51||resetSpectator75(game))return false;
+  switch(game){
+   case 'keys69':return !!keyGame69&&!keyGame69.round;
+   case 'trivia':return !triState;
+   case 'pernil':return !!pernilNet41&&!pernilNet41.round&&!pg;
+   case 'catch':return !!catchLobby31&&!catchRound&&visible('catchLobby31');
+   case 'mystery':return !mystery11&&!mysteryShared11&&visible('mysteryPlay');
+   case 'arena':return !!arenaLobby34&&!arena17&&visible('arenaSetup17');
+   case 'domino':return !!domino46&&!domino46.round&&visible('dominoLobby46');
+   case 'ludo':return !!ludo51&&!ludo51.round&&visible('ludoLobby51');
+   case 'uno65':return !!uno65&&!uno65.round;
+   default:return false;
+  }
+ }
+ function roster(game,rows){
+  const wanted=rows.flatMap(row=>(row.players||[]).flatMap((p,slot)=>p.game===game&&['esperando','listo'].includes(p.state)?[{...p,uid:row.uid,slot}]:[]));
+  switch(game){
+   case 'keys69':return keyRoster69().filter(p=>wanted.some(q=>q.uid===p.uid&&q.slot===p.slot));
+   case 'arena':return roster34();
+   case 'pernil':return pernilRosterRows41({roster:pernilRoster41()});
+   case 'domino':return domRoster46().filter(p=>wanted.some(q=>q.uid===p.uid)).slice(0,4);
+   case 'ludo':return ludoLobby51().filter(p=>wanted.some(q=>q.uid===p.uid&&q.slot===p.slot)).slice(0,6);
+   case 'uno65':return unoRoster65().filter(p=>wanted.some(q=>q.uid===p.uid));
+   default:return wanted;
+  }
+ }
+ function close(){
+  if(!view)return;
+  view.native?.classList.remove('welcome76Native');view.section.classList.remove('welcome76Active');view.box.remove();view=null;
+ }
+ function make(game){
+  close();let section=$(game),i=HALL_KEYS40.indexOf(game),box=document.createElement('div'),image=document.createElement('img'),counts=document.createElement('div'),online=document.createElement('span'),ready=document.createElement('span'),people=document.createElement('div'),controls=document.createElement('p'),actions=document.createElement('div'),button=document.createElement('button');
+  box.className='welcome76';image.src=introArt71[i];image.alt=games[i][1];image.decoding='async';counts.className='welcome76Counts';counts.setAttribute('aria-live','polite');counts.append(online,ready);people.className='welcome76People';people.setAttribute('aria-label','Jugadores preparados');controls.className='welcome76Controls';controls.textContent=gameControls74(games[i][4],playMode18,PHONE_MODE14);controls.hidden=!controls.textContent;actions.className='welcome76Actions';button.textContent='¡Empezar para todos!';button.disabled=true;actions.append(button);
+  if(game==='mystery'){let local=document.createElement('button');local.className='secondary';local.textContent='Jugar local';local.onclick=()=>{close();startMystery11()};actions.append(local)}
+  box.append(image,counts,people,controls,actions);let header=section.querySelector(':scope > .header32,:scope > .keyHeader69,:scope > .gameHeader');if(header)header.after(box);else section.prepend(box);section.classList.add('welcome76Active');
+  view={game,section,box,online,ready,people,button,native:null,sig:''};
+  button.onclick=()=>{const original=$(starts[game]);if(screen10()===game&&waiting(game)&&original&&!original.disabled&&!original.hidden&&!button.disabled)original.click()};
+ }
+ function sync(){
+  const game=screen10();
+  if(!starts[game]||!waiting(game)){close();return}
+  if(!view||view.game!==game)make(game);
+  const v=view,now=roundNow31(),rows=freshRows75(liveRows,now),list=roster(game,rows),total=rows.reduce((n,r)=>n+(r.players||[]).length,0),own=list.some(p=>p.uid===liveApi?.uid);
+  const on=total+(total===1?' conectado en línea':' conectados en línea'),rd=list.length===1?'1 listo para jugar este juego':list.length+' listos para jugar este juego';
+  if(v.online.textContent!==on)v.online.textContent=on;
+  const joined=rows.some(row=>row.uid===liveApi?.uid&&(row.players||[]).some(p=>p.game===game));
+  const status=joined||list.length?rd:'Sincronizando jugadores…';
+  if(v.ready.textContent!==status)v.ready.textContent=status;
+  const sig=JSON.stringify(list.map(p=>[p.uid,p.slot,p.char,p.name]));
+  if(sig!==v.sig){v.sig=sig;v.people.replaceChildren(...list.map(p=>{let e=document.createElement('div'),img=document.createElement('img'),name=document.createElement('span');e.className='welcome76Person';img.src=portraits[names.indexOf(p.char)]||portraits[0];img.alt='';name.textContent=p.name;e.append(img,name);return e}))}
+  v.people.hidden=!list.length;
+  const native=$(starts[game]);if(v.native!==native){v.native?.classList.remove('welcome76Native');v.native=native}
+  if(native&&visible(starts[game])){native.classList.add('welcome76Native');v.button.hidden=false;v.button.textContent=native.textContent;v.button.disabled=native.disabled||!own}
+  else {native?.classList.remove('welcome76Native');v.button.hidden=true}
+ }
+ // No nuevo listener de red: solo se pinta el estado ya recibido.
+ function refresh(){
+  sync();
+  if(view&&!timer)timer=setInterval(()=>{sync();if(!view){clearInterval(timer);timer=0}},500);
+  else if(!view&&timer){clearInterval(timer);timer=0}
+ }
+ const originalShow=show;show=function(id){originalShow(id);Promise.resolve().then(refresh)};
+ const originalRows=updateLiveRows;updateLiveRows=function(){originalRows();refresh()};
+ $('games').addEventListener('click',event=>{
+  const tile=event.target.closest('.game-tile'),i=Array.from($('games').children).indexOf(tile);
+  if(i<0||!liveReady||!liveRoom||spectator51)return;
+  // Los espectadores y los modos no compatibles mantienen su acceso anterior.
+  if((i===6&&(playMode18!=='phone'||players.length!==1))||(i===8&&(!['phone','computer'].includes(playMode18)||players.length!==1)))return;
+  event.stopImmediatePropagation();hallDetailIndex40=i;
+  switch(HALL_KEYS40[i]){
+   case 'keys69':keyOpen69();break;
+   case 'trivia':openTrivia();break;
+   case 'pernil':startPernil();break;
+   case 'catch':enterGame33(startCatch);break;
+   case 'mystery':openMystery11();joinMystery11();break;
+   case 'arena':openArena17();break;
+   case 'domino':openDomino46();break;
+   case 'ludo':openLudo51();break;
+   case 'uno65':openUno65();break;
+  }
+  Promise.resolve().then(refresh);
+ },true);
+})();

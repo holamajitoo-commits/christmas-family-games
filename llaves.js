@@ -214,3 +214,88 @@ window.addEventListener('keydown',e=>{if(screen10()!=='keys69'||!keyGame69||keyG
   Promise.resolve().then(refresh);
  },true);
 })();
+
+/* v0.77 — portadas limpias y reconocimientos del podio familiar.
+   Solo presentación; se usa la misma clasificación consolidada. */
+(()=>{
+ const css=document.createElement('style');
+ css.textContent=`
+ #hallDetail40{display:none!important}
+ .welcome76Counts{grid-template-columns:minmax(0,1fr)}
+ .welcome76Counts>span:nth-child(2){display:none!important}
+ #records .podium11{gap:clamp(5px,1.4vw,16px);align-items:end;margin:20px auto 16px}
+ #records .podiumPlace11.podiumSteps77{border:0;background:transparent;padding:0;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:0;box-shadow:none}
+ #records .podiumSteps77 .podiumPerson11{margin:0 0 5px;gap:3px;color:#fff4ce;min-width:0}
+ #records .podiumSteps77 .podiumPerson11 img{height:clamp(88px,27vw,215px);max-width:100%;object-position:center bottom;filter:drop-shadow(0 3px 3px #08233b66)}
+ #records .podiumSteps77.place1 .podiumPerson11 img{height:clamp(105px,32vw,255px)}
+ #records .podiumSteps77 .podiumPerson11 strong{font-size:clamp(13px,3.8vw,25px);overflow-wrap:anywhere;line-height:1.12}
+ #records .podiumSteps77 .podiumPerson11 span{font-size:clamp(11px,3vw,17px)}
+ #records .podiumSteps77 .podiumStep77{display:flex;align-items:center;justify-content:center;flex-direction:column;margin:0;padding:5px;border:2px solid #fff0ba;border-radius:12px 12px 4px 4px;background:linear-gradient(145deg,#c03240,#821c2f);box-shadow:inset 0 5px #ffffff18,0 5px #102e43;min-height:clamp(56px,13vw,96px);color:#fff4ce}
+ #records .podiumSteps77.place1 .podiumStep77{min-height:clamp(108px,25vw,174px);background:linear-gradient(145deg,#b7352d,#780f25);border-color:#ffdc69}
+ #records .podiumSteps77.place2 .podiumStep77{min-height:clamp(82px,19vw,131px)}
+ #records .podiumStep77 b{font-size:clamp(32px,8vw,72px);line-height:1;font-family:var(--party23),Arial,sans-serif}
+ #records .podiumStep77 small{margin:3px 0;font:700 clamp(10px,2.4vw,15px)/1.2 Arial,sans-serif}
+ #records .podiumSteps77 .podiumPerson11+ .podiumPerson11 img{height:clamp(65px,18vw,135px)}
+ #records .awards77{max-width:950px;margin:22px auto 16px;color:#fff4ce;text-align:center}
+ #records .awards77 h2{margin:0 0 12px;font-size:clamp(22px,5vw,36px)}
+ #records .awardsGrid77{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ #records .award77{background:#173e60;border:2px solid #fff0ba;border-radius:16px;min-width:0;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:5px}
+ #records .award77 h3{margin:0;font:700 clamp(13px,2.4vw,21px)/1.15 Arial,sans-serif;color:#fff0ba;overflow-wrap:anywhere}
+ #records .award77Game{font:600 clamp(11px,1.9vw,15px)/1.15 Arial,sans-serif;color:#fff4cebb}
+ #records .award77Winners{display:flex;justify-content:center;flex-wrap:wrap;gap:5px;width:100%}
+ #records .award77Person{display:flex;flex:1 1 75px;max-width:130px;min-width:0;align-items:center;flex-direction:column;gap:3px}
+ #records .award77Person img{width:100%;height:clamp(78px,17vw,145px);object-fit:contain;object-position:bottom}
+ #records .award77Person strong{font-size:clamp(13px,2.9vw,19px);overflow-wrap:anywhere}
+ #records .award77Score{font:bold clamp(12px,2vw,17px) Arial,sans-serif;color:#ffdc69}
+ #records .award77Empty{margin:10px 0;font-size:13px;color:#fff4cebb}
+ #records .award77Note{margin:10px auto 0;font-size:13px;line-height:1.35;color:#fff4cecc}
+ @media(max-width:680px){#records .awardsGrid77{grid-template-columns:repeat(2,minmax(0,1fr))}}
+ `;
+ document.head.append(css);
+ const titles=[
+  ['trivia','Trivia familiar','El que más sabe de la familia'],
+  ['domino','Dominó navideño','El tiburón del Dominó'],
+  ['ludo','Ludo Navideño','El mejor Ludero'],
+  ['catch','Atrapa el aliño','El mejor aliñando'],
+  ['pernil','Prepara el pernil','Maestro pernilero'],
+  ['runner','¿Dónde están las llaves?','El mejor buscando'],
+  ['mystery','¿Quién se llevó el Niño Jesús?','El mejor detective'],
+  ['arena','Batalla navideña','El campeón de la batalla'],
+  ['uno65','1 Navideño','El as de las cartas']
+ ];
+ function el(tag,cls,txt){let e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
+ function awards(target,rows){
+  const section=el('section','awards77'),grid=el('div','awardsGrid77');
+  section.setAttribute('aria-label','Reconocimientos por juego');
+  section.append(el('h2','','🏅 Los mejores de cada juego'),grid);
+  for(const [game,label,title] of titles){
+   const card=el('article','award77'),max=Math.max(0,...rows.map(p=>Number(p.points?.[game])||0));
+   card.append(el('span','award77Game',label),el('h3','',title));
+   if(max>0){
+    const people=el('div','award77Winners');
+    for(const p of rows.filter(p=>p.points?.[game]===max)){
+     const person=el('div','award77Person'),img=el('img');
+     img.src=portraits[names.indexOf(p.char)]||portraits[0];img.alt='';img.loading='lazy';person.append(img,el('strong','',p.name));people.append(person);
+    }
+    card.append(people,el('span','award77Score',max.toLocaleString('es-ES')+' pts'+(people.childElementCount>1?' · empate':'')));
+   }else card.append(el('p','award77Empty','Sin marca todavía'));
+   grid.append(card);
+  }
+  section.append(el('p','award77Note','Mejor puntuación registrada de cada juego. Los empates comparten reconocimiento. Llaves conserva el registro histórico de la antigua carrera.'));
+  target.append(section);
+ }
+ const original=renderPodium11;
+ renderPodium11=function(target,entries,preSorted=false,opts={}){
+  original(target,entries,preSorted,opts);
+  if(target.id!=='recordsList')return;
+  for(const pos of [1,2,3]){
+   const block=target.querySelector('.podiumPlace11.place'+pos);if(!block)continue;
+   const h=block.querySelector('h3');if(!h)continue;
+   block.classList.add('podiumSteps77');
+   h.className='podiumStep77';
+   h.replaceChildren(el('b','',String(pos)),el('small','',['','1.er lugar','2.º lugar','3.er lugar'][pos]));
+   block.append(h);
+  }
+  awards(target,entries);
+ };
+})();

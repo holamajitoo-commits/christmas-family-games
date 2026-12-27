@@ -56,7 +56,38 @@ function keyOpen69(watch=false){keyStop69();show('keys69');let n={watch:watch||s
 function keyLeave69(){let n=keyGame69;if(n&&!n.watch&&n.round?.phase==='playing'&&keyOwn69(n).some(([,p])=>p.lives)&&!confirm('¿Salir de la búsqueda? Puedes volver a esta partida.'))return;show('menu')}
 function keyOwn69(n){return Object.entries(n.round?.people||{}).filter(([,p])=>!n.watch&&p.uid===n.uid&&players[p.slot]?.char===p.char)}
 function keyActive69(r){return r?.phase==='playing'&&roundNow31()<r.deadline}
-async function keyStart69(){let n=keyGame69;if(!n||n.watch||n.busy||!n.connected||!n.loaded||keyActive69(n.round))return;let roster=keyRoster69();if(!roster.some(p=>p.uid===n.uid))return;n.busy=true;keyPaint69();let t=roundNow31(),id=crypto.randomUUID().replace(/-/g,''),seed=crypto.getRandomValues(new Uint32Array(1))[0],next=keyNew69(roster,id,t,seed);next.host=n.uid;try{await liveApi.D.runTransaction(n.ref,r=>r?.phase==='playing'&&r.deadline>t?undefined:next,{applyLocally:false})}catch(e){if(keyGame69===n)n.status='No se pudo iniciar. Revisa las reglas de Firebase.'}finally{n.busy=false;if(keyGame69===n)keyPaint69()}}
+// v0.78: confirm own presence before starting; handle reset marker and preserve active rounds.
+async function keyStart69(){
+ const n=keyGame69,api=liveApi,room=liveRoom;
+ if(!n||n.watch||n.busy||!n.connected||!n.loaded||!liveReady||!room||!api||keyActive69(n.round))return;
+ if(!keyRoster69().some(p=>p.uid===n.uid))return;
+ n.busy=true;n.status='Preparando la partida…';keyPaint69();
+ try{
+  // Wait for the presence write acknowledgement, not just the cached online list.
+  await api.D.set(room.ref,{players:players.map((p,i)=>currentPresence10(p,i,'keys69')),updatedAt:api.D.serverTimestamp()});
+  if(keyGame69!==n||liveRoom!==room||!n.connected)return;
+  const roster=keyRoster69();
+  if(!roster.some(p=>p.uid===n.uid)){n.status='Tu personaje todavía no está listo. Intenta de nuevo.';return}
+  // Load the actual reset marker or previous round before the transaction.
+  const snapshot=await api.D.get(n.ref);
+  if(keyGame69!==n||liveRoom!==room)return;
+  const previous=snapshot.val();
+  if(keyActive69(previous)){n.status='';return}
+  const t=Math.round(roundNow31()),id=Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join(''),seed=crypto.getRandomValues(new Uint32Array(1))[0],next=keyNew69(roster,id,t,seed);
+  next.host=n.uid;
+  const result=await api.D.runTransaction(n.ref,r=>{
+   if(r?.phase==='playing'&&r.deadline>roundNow31())return;
+   // Do not replace a different round that started while reading the server.
+   if(r?.id&&r.id!==previous?.id)return;
+   if(r?.reset75&&previous?.reset75!==r.reset75)return;
+   return next;
+  },{applyLocally:false});
+  if(keyGame69===n)n.status=result.committed?'':keyActive69(result.snapshot?.val())?'':'La partida cambió. Intenta empezar nuevamente.';
+ }catch(e){
+  console.warn('Llaves: inicio de partida',e?.code||e?.message||e);
+  if(keyGame69===n)n.status=/permission.denied/i.test(String(e?.code||e?.message||''))?'Firebase rechazó el inicio (PERMISSION_DENIED). Comprueba las reglas de las llaves.':'No se pudo iniciar. ' + (n.connected?'Vuelve a intentarlo.':'Reconecta el dispositivo.');
+ }finally{n.busy=false;if(keyGame69===n)keyPaint69()}
+}
 async function keyAct69(id,kind,extra={}){let n=keyGame69,r=n?.round;if(!n||n.watch||!n.connected||!r||n.actors.has(id))return false;let action={kind,rid:r.id,uid:n.uid,level:keyLevel70(r,roundNow31()),...extra};n.actors.set(id,kind);try{let result=await liveApi.D.runTransaction(n.ref,old=>keyReduce69(old,id,action,roundNow31()),{applyLocally:kind==='move'});return result.committed}catch(e){if(keyGame69===n){n.status='Reconectando… Intenta de nuevo.';keyPaint69()}return false}finally{n.actors.delete(id)}}
 function keyChoose69(id,kind,i){let n=keyGame69,r=n?.round,p=r?.people?.[id];if(!p||!p.lives||!n.connected)return;let t=roundNow31(),level=keyLevel70(r,t);if(keyFound70(r,level))return;if(kind==='room'){n.pending.delete(id);keyAct69(id,'room',{room:i});return}if(kind==='attack'){n.pending.delete(id);keyAct69(id,'attack').then(ok=>{if(!ok&&keyGame69===n)keyNotice69('Acércate a un rival para atacar.');});return}
  let w=keyWeapon70(r,t,p.room),spot=kind==='hint'?['Santo',0,0,.79,.77]:kind==='pickup'&&w?['Arma',0,0,w.x,w.y]:KEY_ROOMS69[p.room].spots[i];if(!spot)return;if(kind==='hint'&&!keySanto70(r,t))return;if(kind==='pickup'&&(!w||r.picked?.[w.id]))return;if(kind==='search'&&(keyFound70(r,level)||keySeen70(p,level,p.room,i))){keyNotice69(keyFound70(r,level)?'¡Llave encontrada! Espera el siguiente nivel.':'Ya revisaste '+spot[0]+'.');return}let z=keyClamp69(spot[3],spot[4]);n.pending.set(id,{kind,spot:i,room:p.room,x:z.x,y:z.y,level,until:t+7000});keyAct69(id,'move',{x:z.x,y:z.y})}
@@ -297,5 +328,19 @@ window.addEventListener('keydown',e=>{if(screen10()!=='keys69'||!keyGame69||keyG
    block.append(h);
   }
   awards(target,entries);
+ };
+})();
+
+// v0.78: keep board communications; omit the separate sound toggle.
+(()=>{
+ const mount=talkMount54;
+ talkMount54=function(state){
+  mount(state);
+  if(['domino','ludo','uno65'].includes(state.game)){
+   const bar=boardTalk54?.root?.querySelector('.talkBar54');
+   for(const button of bar?.querySelectorAll('button')||[]){
+    if(button.textContent==='🔊 Sonido'||button.textContent==='🔇 Silencio')button.remove();
+   }
+  }
  };
 })();

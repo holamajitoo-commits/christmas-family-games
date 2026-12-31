@@ -2828,29 +2828,91 @@ function unoApply65(old,ids,m){if(old.phase!=='playing'||m.uid!==old.turn||m.seq
  }else return null;s.seq++;return s}
 function unoRoster65(){return liveRows.filter(r=>roundNow31()-(r.updatedAt||0)<18000&&r.players?.length===1&&r.players[0].game==='uno65').map(r=>({uid:r.uid,name:r.players[0].name,char:r.players[0].char})).sort((a,b)=>a.uid.localeCompare(b.uid)).slice(0,8)}
 function unoActive65(r){return r&&r.phase!=='done'&&roundNow31()-r.at<180000}
-function unoStop65(){let n=uno65;uno65=null;if(!n)return;clearInterval(n.timer);for(let f of n.stops)f();for(let f of n.roundStops)f()}
+// v0.79: reattach protected subscriptions after restoring presence on foreground/reconnect.
+function unoCurrent79(n){return uno65===n&&liveRoom===n.room&&liveApi?.uid===n.uid}
+function unoDetach79(n){for(const stop of n.roundStops)stop();n.roundStops=[];n.roundStop?.();n.roundStop=null;n.boundRid=null}
+function unoStop65(){let n=uno65;uno65=null;if(!n)return;clearInterval(n.timer);clearTimeout(n.retry79);n.netGen++;unoDetach79(n);for(let f of n.stops)f();n.clearWake?.()}
 function unoLeave65(){unoStop65();show('menu')}
-function openUno65(watch=false){unoStop65();show('uno65');let spectator=watch||spectator51||players.length!==1||!['phone','computer'].includes(playMode18);let n={spectator,uid:liveApi?.uid,D:liveApi?.D,online:!!(liveRoom&&liveReady),stops:[],roundStops:[],round:null,hand:[],handSeq:-1,loaded:false,connected:false,busy:false,error:'',selected:-1};uno65=n;
+function unoRetry79(n,message='Recuperando conexión…'){
+ if(!unoCurrent79(n))return;
+ n.presenceReady=false;n.roundReady=false;n.error=message;unoPaint65();
+ if(!n.retry79)n.retry79=setTimeout(()=>{n.retry79=0;if(unoCurrent79(n)&&n.connected)unoResume79(n)},1500);
+}
+function unoRound79(n,r){
+ const previous=n.round,id=r?.id||'';n.loaded=true;n.roundReady=true;n.round=r;n.error='';
+ if(id!==n.rid){
+  n.rid=id;n.hostState=null;n.moves={};n.hand=[];n.handSeq=-1;n.selected=-1;n.pending=-1;
+ }
+ if(n.boundRid!==id){
+  for(const stop of n.roundStops)stop();n.roundStops=[];n.boundRid=id;n.handSeq=-1;n.hostState=null;n.moves={};n.movesReady=false;
+  if(r&&!n.spectator&&r.roster?.[n.uid]?.char===players[0]?.char){
+   const gen=n.netGen,valid=()=>unoCurrent79(n)&&n.netGen===gen&&n.boundRid===id;
+   const failed=()=>{if(valid())unoRetry79(n,'Recuperando tus cartas…')};
+   n.roundStops.push(n.D.onValue(roomPath31('uno65/hands/'+id+'/'+n.uid),snap=>{
+    if(!valid())return;let v=snap.val();n.hand=Object.values(v?.cards||{});n.handSeq=v?.seq??-1;unoPaint65();unoProcess65(n)
+   },failed));
+   if(r.host===n.uid){
+    n.roundStops.push(n.D.onValue(roomPath31('uno65/private/'+id),snap=>{
+     if(!valid())return;let v=snap.val();if(v?.state){try{n.hostState=JSON.parse(v.state)}catch{unoRetry79(n,'Recuperando el mazo…');return}}unoProcess65(n)
+    },failed));
+    n.roundStops.push(n.D.onValue(roomPath31('uno65/moves/'+id),snap=>{
+     if(!valid())return;n.moves=snap.val()||{};n.movesReady=true;unoProcess65(n)
+    },failed));
+   }
+  }
+ }
+ if(previous?.seq!==r?.seq||previous?.id!==r?.id){n.pending=-1;n.selected=-1;$('unoChoose65').hidden=true}
+ unoPaint65();unoProcess65(n);if(!n.spectator)publishRoom();
+}
+async function unoResume79(n){
+ if(!unoCurrent79(n)||!n.connected||n.refreshing)return;
+ clearTimeout(n.retry79);n.retry79=0;
+ const gen=++n.netGen;n.refreshing=gen;n.presenceReady=false;n.roundReady=false;
+ unoDetach79(n);unoPaint65();
+ const valid=()=>unoCurrent79(n)&&n.connected&&n.netGen===gen;
+ try{
+  // The rules require presence to exist before private reads or move writes.
+  // Wait for acknowledgement from Firebase, rather than relying on cached presence.
+  if(!n.spectator){
+   await n.D.set(n.room.ref,{players:players.map((p,i)=>currentPresence10(p,i,'uno65')),updatedAt:n.D.serverTimestamp()});
+   if(!valid())return;
+  }
+  if(!valid())return;
+  n.presenceReady=true;
+  n.roundStop=n.D.onValue(roomPath31('uno65/round'),snap=>{
+   if(valid())unoRound79(n,roundValue75(snap.val()));
+  },()=>{if(valid())unoRetry79(n,'Recuperando la partida…')});
+ }catch(e){if(valid())unoRetry79(n,'No se pudo reconectar. Reintentando…')}
+ finally{if(n.refreshing===gen)n.refreshing=0}
+}
+function openUno65(watch=false){unoStop65();show('uno65');let spectator=watch||spectator51||players.length!==1||!['phone','computer'].includes(playMode18);let n={spectator,uid:liveApi?.uid,D:liveApi?.D,room:liveRoom,online:!!(liveRoom&&liveApi),stops:[],roundStops:[],round:null,hand:[],handSeq:-1,loaded:false,connected:false,busy:false,error:'',selected:-1,pending:-1,netGen:0,presenceReady:false,roundReady:false,refreshing:0};uno65=n;
  if(!n.online){$('unoStatus65').textContent='Conéctate a la sala familiar';unoPaint65();return}
- let {D}=n;n.stops.push(D.onValue(D.ref(liveApi.db,'.info/connected'),s=>{n.connected=!!s.val();unoPaint65()}));
- n.stops.push(D.onValue(roomPath31('uno65/round'),snap=>{if(uno65!==n)return;let r=roundValue75(snap.val());let previous=n.round;n.loaded=true;n.error='';n.round=r;
- if((r?.id||'')!==n.rid){n.rid=r?.id||'';for(let f of n.roundStops)f();n.roundStops=[];n.hostState=null;n.moves={};n.hand=[];n.handSeq=-1;n.selected=-1;n.pending=-1;
- if(r&&!n.spectator&&r.roster?.[n.uid]?.char===players[0]?.char){
- n.roundStops.push(D.onValue(roomPath31('uno65/hands/'+r.id+'/'+n.uid),s=>{if(uno65!==n||n.rid!==r.id)return;let v=s.val();n.hand=Object.values(v?.cards||{});n.handSeq=v?.seq??-1;unoPaint65()},()=>{n.error='No se pudo leer tus cartas';unoPaint65()}));
- if(r.host===n.uid){n.roundStops.push(D.onValue(roomPath31('uno65/private/'+r.id),s=>{if(uno65!==n||n.rid!==r.id)return;let v=s.val();if(v?.state){try{n.hostState=JSON.parse(v.state)}catch{}unoProcess65(n)}},()=>{n.error='No se pudo recuperar el mazo';unoPaint65()}));n.roundStops.push(D.onValue(roomPath31('uno65/moves/'+r.id),s=>{if(uno65!==n||n.rid!==r.id)return;n.moves=s.val()||{};unoProcess65(n)}))}
- }}
- if(previous?.seq!==r?.seq||previous?.id!==r?.id){n.pending=-1;n.selected=-1;$('unoChoose65').hidden=true}unoPaint65();unoProcess65(n);if(!spectator)publishRoom()
- },()=>{n.error='No se pudo leer la partida · revisa Firebase';unoPaint65()}));
- n.timer=setInterval(()=>{if(uno65!==n)return;unoPaint65();if(n.connected&&n.round?.host===n.uid&&!n.spectator&&n.round.phase!=='done'&&!n.busy&&n.hostState?.seq===n.round.seq)D.set(roomPath31('uno65/round/at'),D.serverTimestamp()).catch(()=>{}) ;unoProcess65(n)},8000);publishRoom();unoPaint65()
+ let {D}=n;
+ n.stops.push(D.onValue(D.ref(liveApi.db,'.info/connected'),snap=>{
+  if(!unoCurrent79(n))return;
+  n.connected=!!snap.val();
+  if(!n.connected){n.netGen++;n.refreshing=0;n.presenceReady=false;n.roundReady=false;unoDetach79(n);unoPaint65();return}
+  unoResume79(n)
+ }));
+ let wakeTimer=0;
+ const wake=()=>{if(document.visibilityState==='hidden'||!unoCurrent79(n))return;clearTimeout(wakeTimer);wakeTimer=setTimeout(()=>{if(unoCurrent79(n)&&n.connected)unoResume79(n)},250)};
+ document.addEventListener('visibilitychange',wake);window.addEventListener('pageshow',wake);window.addEventListener('online',wake);window.addEventListener('focus',wake);
+ n.clearWake=()=>{clearTimeout(wakeTimer);document.removeEventListener('visibilitychange',wake);window.removeEventListener('pageshow',wake);window.removeEventListener('online',wake);window.removeEventListener('focus',wake)};
+ n.timer=setInterval(()=>{
+  if(!unoCurrent79(n))return;unoPaint65();
+  if(n.connected&&(!n.presenceReady||!n.roundReady)&&!n.refreshing){unoResume79(n);return}
+  if(n.connected&&n.presenceReady&&n.roundReady&&n.round?.host===n.uid&&!n.spectator&&n.round.phase!=='done'&&!n.busy&&n.hostState?.seq===n.round.seq)D.set(roomPath31('uno65/round/at'),D.serverTimestamp()).catch(()=>unoRetry79(n));
+  unoProcess65(n)
+ },8000);unoPaint65()
 }
 function unoPublic65(n,r,s){return {...r,at:n.D.serverTimestamp(),phase:s.phase,seq:s.seq,turn:s.turn,dir:s.dir,top:s.discard.at(-1),color:s.color,pile:s.deck.length,counts:Object.fromEntries(Object.entries(s.hands).map(([k,h])=>[k,h.length])),drawn:s.drawn,one:s.one,winner:s.winner,event:s.event}}
 async function unoPublish65(n,r,s){let u={'uno65/round':unoPublic65(n,r,s),['uno65/private/'+r.id]:{seq:s.seq,state:JSON.stringify(s)}};
  for(let [uid,h] of Object.entries(s.hands))u['uno65/hands/'+r.id+'/'+uid]={seq:s.seq,cards:Object.fromEntries(h.map((c,i)=>[i,c]))};await n.D.update(roomPath31(''),u)}
-async function unoStart65(){let n=uno65,roster=unoRoster65();if(!n||!n.connected||n.spectator||n.busy||!n.loaded||unoActive65(n.round)||roster.length<2||!roster.some(p=>p.uid===n.uid))return;n.busy=true;unoPaint65();let D=n.D,id=crypto.randomUUID(),people=Object.fromEntries(roster.map(({uid,...p})=>[uid,p])),s=unoDeal65(Object.keys(people),()=>crypto.getRandomValues(new Uint32Array(1))[0]/4294967296),r={id,host:n.uid,roster:people};let pub=unoPublic65(n,r,s);pub.phase='dealing';
+async function unoStart65(){let n=uno65,roster=unoRoster65();if(!n||!n.connected||!n.presenceReady||!n.roundReady||n.spectator||n.busy||!n.loaded||unoActive65(n.round)||roster.length<2||!roster.some(p=>p.uid===n.uid))return;n.busy=true;unoPaint65();let D=n.D,id=crypto.randomUUID(),people=Object.fromEntries(roster.map(({uid,...p})=>[uid,p])),s=unoDeal65(Object.keys(people),()=>crypto.getRandomValues(new Uint32Array(1))[0]/4294967296),r={id,host:n.uid,roster:people};let pub=unoPublic65(n,r,s);pub.phase='dealing';
  try{let tx=await D.runTransaction(roomPath31('uno65/round'),old=>unoActive65(old)?undefined:pub,{applyLocally:false});if(tx.committed&&uno65===n)await unoPublish65(n,r,s)}catch(e){n.error='No se pudo iniciar. Comprueba las reglas.'}finally{n.busy=false;unoPaint65()}}
-async function unoProcess65(n){let r=n.round,s=n.hostState;if(uno65!==n||n.busy||!n.connected||!s||r?.host!==n.uid||r.phase!=='playing'||s.seq!==r.seq)return;let m=n.moves?.[s.seq];if(!m)return;n.busy=true;let next=unoApply65(s,Object.keys(r.roster),m);if(!next){next=JSON.parse(JSON.stringify(s));next.seq++;next.event='Jugada no válida · elige otra carta'}
+async function unoProcess65(n){let r=n.round,s=n.hostState;if(!unoCurrent79(n)||n.busy||!n.connected||!n.presenceReady||!n.roundReady||!n.movesReady||!s||r?.host!==n.uid||r.phase!=='playing'||s.seq!==r.seq)return;let m=n.moves?.[s.seq];if(!m)return;n.busy=true;let next=unoApply65(s,Object.keys(r.roster),m);if(!next){next=JSON.parse(JSON.stringify(s));next.seq++;next.event='Jugada no válida · elige otra carta'}
  try{await unoPublish65(n,r,next);n.hostState=next}catch(e){n.error='No se pudo sincronizar la jugada. Reintentando…'}finally{n.busy=false;unoPaint65();if(next.seq===n.round?.seq&&n.moves?.[next.seq])setTimeout(()=>unoProcess65(n),0)}}
-function unoSend65(kind,index=-1,color='r'){let n=uno65,r=n?.round;if(!n||!n.connected||n.spectator||r?.phase!=='playing'||r.turn!==n.uid||n.handSeq!==r.seq||n.pending===r.seq)return;n.pending=r.seq;n.selected=-1;unoPaint65();n.D.set(roomPath31('uno65/moves/'+r.id+'/'+r.seq),{uid:n.uid,seq:r.seq,kind,index,color,at:n.D.serverTimestamp()}).catch(()=>{if(uno65===n){n.pending=-1;n.error='No se pudo enviar. Intenta de nuevo.';unoPaint65()}})}
+function unoSend65(kind,index=-1,color='r'){let n=uno65,r=n?.round;if(!n||!n.connected||!n.presenceReady||!n.roundReady||n.spectator||r?.phase!=='playing'||r.turn!==n.uid||n.handSeq!==r.seq||n.pending===r.seq)return;n.pending=r.seq;n.selected=-1;unoPaint65();n.D.set(roomPath31('uno65/moves/'+r.id+'/'+r.seq),{uid:n.uid,seq:r.seq,kind,index,color,at:n.D.serverTimestamp()}).catch(()=>{if(unoCurrent79(n)&&n.round?.id===r.id&&n.pending===r.seq){n.pending=-1;unoRetry79(n,'Recuperando conexión… Intenta de nuevo.')} })}
 // Source artwork is displayed as a CSS sprite; all card values remain text or accessible labels.
 const UNO_ART67={r3:[38,30,282,377],y7:[338,30,278,377],g1:[633,30,276,377],b5:[927,30,278,377],back:[1224,30,278,377],rs:[33,432,282,402],gv:[332,432,276,402],yd:[627,432,278,402],ww:[923,432,279,402],wf:[1221,432,281,402]};
 const UNO_STYLE67={r:['#960d13',[123,61,125,55],[120,315,127,54]],g:['#124b31',[717,57,125,67],[716,323,132,51]],y:['#b97d05',[412,55,131,72],[413,318,129,57]],b:['#102d58',[999,55,132,63],[1001,319,128,55]]};
@@ -2863,9 +2925,9 @@ function unoCard65(c,button=false){let e=document.createElement(button?'button':
  if(a){add('unoAction67',({s:'SALTA',v:'REVERSA',d:'+2'})[c[1]]||a[0]);add('unoActionSymbol67',({s:'★',v:'⟳',d:'▣'})[c[1]]||a[1]);}
  else{add('unoCorner67 first',c[1]);add('unoCorner67 last',c[1]);add('unoValue67',c[1]);add('unoSpark67 left','✧');add('unoSpark67 right','✧')}
  return e}
-function unoPaint65(){let n=uno65;if(!n)return;let r=n.round,rows=r?Object.entries(r.roster||{}):unoRoster65().map(({uid,...p})=>[uid,p]),mine=!n.spectator&&r?.roster?.[n.uid]?.char===players[0]?.char,active=unoActive65(r),own=mine&&r.phase==='playing'&&r.turn===n.uid,ready=n.connected&&n.handSeq===r?.seq&&n.pending!==r?.seq;let canStart=n.online&&n.loaded&&n.connected&&!active&&!n.spectator&&unoRoster65().length>=2&&!n.busy;
- $('unoStatus65').textContent=n.error||(!n.online?'Conéctate a la sala familiar':!n.connected?'Reconectando…':n.spectator?'📺 Espectador · '+rows.length+'/8':!r?rows.length+(rows.length===1?' jugador listo':' jugadores listos'):rows.length+' / 8 jugadores');$('unoStart65').hidden=n.spectator||active;$('unoStart65').disabled=!canStart;
- $('unoHint65').textContent=!r?(rows.length<2?'Espera a tu familia':''):!active&&r.phase!=='done'?'Anfitrión desconectado · puedes empezar otra partida':r.phase==='dealing'?'Repartiendo…':r.phase==='done'?'Partida terminada':!mine&&!n.spectator?'Partida en curso · espera la siguiente':'';
+function unoPaint65(){let n=uno65;if(!n)return;let r=n.round,rows=r?Object.entries(r.roster||{}):unoRoster65().map(({uid,...p})=>[uid,p]),mine=!n.spectator&&r?.roster?.[n.uid]?.char===players[0]?.char,active=unoActive65(r),own=mine&&r.phase==='playing'&&r.turn===n.uid,ready=n.connected&&n.presenceReady&&n.roundReady&&n.handSeq===r?.seq&&n.pending!==r?.seq;let canStart=n.online&&n.loaded&&n.connected&&n.presenceReady&&n.roundReady&&!active&&!n.spectator&&unoRoster65().length>=2&&!n.busy;
+ $('unoStatus65').textContent=n.error||(!n.online?'Conéctate a la sala familiar':!n.connected?'Reconectando…':!n.presenceReady||!n.roundReady?'Recuperando partida…':n.spectator?'📺 Espectador · '+rows.length+'/8':!r?rows.length+(rows.length===1?' jugador listo':' jugadores listos'):rows.length+' / 8 jugadores');$('unoStart65').hidden=n.spectator||active;$('unoStart65').disabled=!canStart;
+ $('unoHint65').textContent=!r?(rows.length<2?'Espera a tu familia':''):!active&&r.phase!=='done'?'Anfitrión desconectado · puedes empezar otra partida':r.phase==='dealing'?'Repartiendo…':r.phase==='done'?'Partida terminada':!mine&&!n.spectator?'Partida en curso · espera la siguiente':mine&&(!n.connected||!n.presenceReady||!n.roundReady||n.handSeq!==r.seq)?'Recuperando tus cartas…':own&&n.pending===r.seq?'Jugada enviada · esperando sincronización…':'';
  let sig=JSON.stringify([rows,r?.counts,r?.turn,r?.phase]);if(n.playerSig!==sig){n.playerSig=sig;$('unoPeople65').replaceChildren(...rows.map(([uid,p])=>{let e=document.createElement('div'),img=document.createElement('img'),t=document.createElement('div'),name=document.createElement('strong'),count=document.createElement('small');img.src=portraits[names.indexOf(p.char)]||portraits[0];name.textContent=p.name;count.textContent=r?.counts?.[uid]!=null?r.counts[uid]+' cartas':'Listo';t.append(name,count);e.append(img,t);e.className='unoPerson65'+(uid===r?.turn&&r.phase==='playing'?' active':'');return e}))}
  $('unoTable65').hidden=!r;$('unoTurn65').textContent=own?'¡Tu turno!':r?.phase==='done'?'Fin de la partida':'Turno de '+(r?.roster?.[r.turn]?.name||'…');$('unoDirection65').textContent=(r?.dir===-1?'↶':'↻')+' Sentido';$('unoEvent65').textContent=r?.event||'';$('unoColor65').textContent=r?'Color: '+(UNO_COL65[r.color]?.[0]||''):'';
  if(n.top!==r?.top){n.top=r?.top;$('unoDiscard65').replaceChildren(unoCard65(r?.top))}$('unoPile65').textContent=(r?.pile??0)+' cartas en el mazo';
@@ -2987,4 +3049,4 @@ function resetSync75(){
  n.timer=setInterval(()=>resetPaint75(n),1200);resetPaint75(n);
 }
 
-</script><script src="llaves.js?v=78"></script></html>
+</script><script src="llaves.js?v=79"></script></html>

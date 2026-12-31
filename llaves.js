@@ -292,7 +292,7 @@ window.addEventListener('keydown',e=>{if(screen10()!=='keys69'||!keyGame69||keyG
   ['runner','¿Dónde están las llaves?','El mejor buscando'],
   ['mystery','¿Quién se llevó el Niño Jesús?','El mejor detective'],
   ['arena','Batalla navideña','El campeón de la batalla'],
-  ['uno65','1 Navideño','El as de las cartas']
+  ['uno65','¡Me queda una!','El as de las cartas']
  ];
  function el(tag,cls,txt){let e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
  function awards(target,rows){
